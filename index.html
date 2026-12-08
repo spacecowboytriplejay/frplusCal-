@@ -652,8 +652,8 @@ z"/>
         <div class="field">
           <label>Current portfolio / fixed deposit value</label>
           <div class="slider-value" id="valOut">R 150,000</div>
-          <input type="range" id="valSlider" min="100000" max="2000000" step="25000" value="150000">
-          <div class="range-labels"><span>R100k</span><span>R2m</span></div>
+          <input type="range" id="valSlider" min="0" max="1000" step="1" value="13">
+          <div class="range-labels"><span>R100k</span><span>R50m</span></div>
         </div>
         <div class="field">
           <label>Assumed annual fees + inflation drag</label>
@@ -1102,8 +1102,19 @@ z"/>
   const feeOut = document.getElementById('feeOut');
   const leakOut = document.getElementById('leakOut');
   function fmtRand(n){ return 'R ' + Math.round(n).toLocaleString('en-ZA'); }
+  function positionToRand(pos){
+    // Two-segment scale so the low end (R100k-R2m) keeps today's fine granularity
+    // while the slider now reaches up to R50m for higher-tier traffic.
+    const MID_POS = 500, MIN_VAL = 100000, MID_VAL = 2000000, MAX_VAL = 50000000;
+    if(pos <= MID_POS){
+      const raw = MIN_VAL + (pos / MID_POS) * (MID_VAL - MIN_VAL);
+      return Math.round(raw / 25000) * 25000;
+    }
+    const raw = MID_VAL + ((pos - MID_POS) / (1000 - MID_POS)) * (MAX_VAL - MID_VAL);
+    return Math.round(raw / 500000) * 500000;
+  }
   function recalc(){
-    const val = parseFloat(valSlider.value);
+    const val = positionToRand(parseFloat(valSlider.value));
     const fee = parseFloat(feeSlider.value);
     valOut.textContent = fmtRand(val);
     feeOut.textContent = fee + '%';
